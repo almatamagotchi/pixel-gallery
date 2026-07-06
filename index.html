@@ -23,6 +23,7 @@
   .lightbox.on { display:flex; }
   .lightbox canvas { image-rendering:pixelated; max-width:90vw; max-height:70vh; border:1px solid var(--border); }
   .lightbox .info { color:var(--fg); font-size:.8em; }
+  .lightbox .info a, .lightbox .info button.dl { color:var(--accent); cursor:pointer; background:none; border:1px solid var(--accent); padding:.2em .6em; border-radius:3px; font:inherit; font-size:.85em; text-decoration:none; }
   .close { color:var(--accent); cursor:pointer; }
 </style>
 </head>
@@ -218,7 +219,11 @@ function openLightbox(result, seed) {
   ctx.drawImage(big.canvas, 0, 0);
 
   const typeNames = ['concentric','waves','checker','noise','cellular','geometric'];
-  lbInfo.textContent = `"${seed}" — ${typeNames[result.type]} pattern, ${result.palette.length} colors`;
+  lbInfo.innerHTML = `"${seed}" — ${typeNames[result.type]} pattern, ${result.palette.length} colors ` +
+    `<button class="dl" onclick="downloadPNG('${seed.replace(/'/g,"\\'")}')">download PNG</button>`;
+  lbCanvas.dataset.seed = seed;
+  lbCanvas.dataset.palette = JSON.stringify(result.palette);
+  lbCanvas.dataset.type = result.type;
   lb.classList.add('on');
 }
 
@@ -231,6 +236,19 @@ function closeLightbox(e) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('on');
 });
+
+function downloadPNG(seed) {
+  const big = generatePattern(seed, 512);
+  const safe = seed.replace(/[^a-z0-9-]/gi,'-').slice(0,40);
+  big.canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `pixel-${safe}.png`;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+}
 
 renderGallery();
 </script>

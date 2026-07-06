@@ -35,6 +35,7 @@ canvas{display:block;position:fixed;top:0;left:0;z-index:0}
   <button id="btn-load" onclick="loadYouTube()">▶ load</button>
   <button id="btn-mic" class="active" onclick="toggleMic()">🎤 mic</button>
   <button id="btn-beat" onclick="toggleAutoBeat()">⚡ auto-beat</button>
+  <button id="btn-shot" onclick="screenshot()">📷 screenshot</button>
   <span class="meter" id="meter" style="width:80px"></span>
   <span class="status" id="status">click ▶ or 🎤 to start</span>
   <div class="viz-select">
@@ -419,6 +420,19 @@ function drawWaves(bass,mid,treb,beat){
 }
 
 // === CONTROLS ===
+function screenshot(){
+  const canvas = document.getElementById('c');
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const ts = new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
+    a.download = `viz-${ts}.png`;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+}
 function setViz(mode,btn){
   vizMode=mode;
   document.querySelectorAll('.viz-select button').forEach(b=>b.classList.remove('active'));
